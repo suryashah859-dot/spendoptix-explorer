@@ -9,6 +9,7 @@ import {
   runSearch,
 } from './utils/filtering'
 import Filters from './components/Filters'
+import ResultsTable, { sortRows } from './components/ResultsTable'
 
 const properties = raw.filter((p) => p.status === 'live').map(enrich)
 const affinityOptions = [...new Set(properties.flatMap((p) => p.affinities))].sort()
@@ -27,8 +28,10 @@ const TEST_BRIEF = {
 function App() {
   const [draft, setDraft] = useState(EMPTY_FILTERS)
   const [applied, setApplied] = useState(EMPTY_FILTERS)
+  const [sort, setSort] = useState({ key: 'reach', dir: -1 })
 
   const result = useMemo(() => runSearch(properties, applied), [applied])
+  const sortedRows = useMemo(() => sortRows(result.rows, sort), [result.rows, sort])
 
   const apply = () => setApplied(draft)
   const clear = () => {
@@ -61,25 +64,22 @@ function App() {
             {result.rows.length} properties match · Avg CPM ₹{result.avgCpm} · Combined reach{' '}
             {formatNumber(result.combinedReach)} (may overlap)
           </b>
+        </div>
 
-          {result.rows.length === 0 ? (
+        {result.rows.length === 0 ? (
+          <div className="card">
+            <b>No properties match.</b>
             <p>
-              No properties match. Try loosening:{' '}
+              Try loosening:{' '}
               {looseningHints(properties, applied)
                 .map((k) => FILTER_LABELS[k])
                 .join(', ') || 'any filter'}
               .
             </p>
-          ) : (
-            <ul>
-              {result.rows.map(({ property, reach }) => (
-                <li key={property.id}>
-                  {property.name} — reach {formatNumber(reach)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+          </div>
+        ) : (
+          <ResultsTable rows={sortedRows} sort={sort} setSort={setSort} />
+        )}
       </main>
     </>
   )

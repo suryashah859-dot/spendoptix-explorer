@@ -50,3 +50,23 @@ input[type="number"] {
   width: 70px; padding: 5px; border: 1px solid var(--line);
   border-radius: 6px; background: var(--card); color: var(--ink);
 }
+
+.tblw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 960px; }
+th, td {
+  padding: 8px 6px; border-bottom: 1px solid var(--line);
+  text-align: left; vertical-align: top;
+}
+th { cursor: pointer; white-space: nowrap; color: var(--mut); font-weight: 600; }
+tbody tr:hover { background: var(--acl); }
+.num { text-align: right; }
+.bar {
+  display: flex; height: 7px; border-radius: 4px; background: var(--line);
+  overflow: hidden; margin-top: 4px; width: 150px; margin-left: auto;
+}
+.legend { margin-bottom: 8px; font-size: 12px; }
+.legend span { margin-right: 10px; }
+.legend b {
+  display: inline-block; width: 9px; height: 9px;
+  border-radius: 2px; margin-right: 3px;
+}
