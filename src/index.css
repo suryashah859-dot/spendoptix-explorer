@@ -31,3 +31,22 @@ button.pri { background: var(--ac); color: var(--bg); }
   border: 1px solid var(--line); color: var(--mut);
 }
 .warn { color: var(--warn); border-color: var(--warn); }
+
+details.dd { position: relative; }
+details.dd > summary {
+  list-style: none; cursor: pointer; background: var(--card);
+  border: 1px solid var(--line); border-radius: 18px; padding: 5px 12px;
+}
+details.dd[open] > summary, details.dd.on > summary {
+  border-color: var(--ac); background: var(--acl);
+}
+.menu {
+  position: absolute; z-index: 5; top: 34px; left: 0; min-width: 210px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+.menu label { display: block; padding: 3px 2px; cursor: pointer; }
+input[type="number"] {
+  width: 70px; padding: 5px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--card); color: var(--ink);
+}
