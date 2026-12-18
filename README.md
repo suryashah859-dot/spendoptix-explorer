@@ -4,7 +4,7 @@ A working inventory explorer for Indian OTT, CTV, app and web ad inventory.
 A planner sets filters, sees matching properties with reach by metro, and opens
 a detail drawer that shows how every estimated value was derived.
 
-**Live link:** <PASTE VERCEL LINK HERE>
+**Live link:** <https://spendoptix-explorer.vercel.app>
 
 ## Run it
 
