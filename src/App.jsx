@@ -8,12 +8,14 @@ import {
   looseningHints,
   runSearch,
 } from './utils/filtering'
+import { downloadCsv, rowsToCsv } from './utils/exportCsv'
 import Filters from './components/Filters'
 import ResultsTable, { sortRows } from './components/ResultsTable'
-// CHANGE 1: import the drawer
 import DetailDrawer from './components/DetailDrawer'
+import DataNotes from './components/DataNotes'
 
-const properties = raw.filter((p) => p.status === 'live').map(enrich)
+const allProperties = raw.map(enrich)
+const properties = allProperties.filter((p) => p.status === 'live')
 const affinityOptions = [...new Set(properties.flatMap((p) => p.affinities))].sort()
 
 const TEST_BRIEF = {
@@ -31,13 +33,15 @@ function App() {
   const [draft, setDraft] = useState(EMPTY_FILTERS)
   const [applied, setApplied] = useState(EMPTY_FILTERS)
   const [sort, setSort] = useState({ key: 'reach', dir: -1 })
-
-  // CHANGE 2: which property is open in the drawer
   const [selectedId, setSelectedId] = useState(null)
-  const selected = properties.find((p) => p.id === selectedId)
+  const [budget, setBudget] = useState(500000)
 
+  const selected = properties.find((p) => p.id === selectedId)
   const result = useMemo(() => runSearch(properties, applied), [applied])
   const sortedRows = useMemo(() => sortRows(result.rows, sort), [result.rows, sort])
+
+  // Impressions = budget / CPM x 1000, using the average CPM of the current results
+  const impressions = result.avgCpm > 0 ? Math.round((Number(budget) / result.avgCpm) * 1000) : 0
 
   const apply = () => setApplied(draft)
   const clear = () => {
@@ -48,6 +52,7 @@ function App() {
     setDraft(TEST_BRIEF)
     setApplied(TEST_BRIEF)
   }
+  const exportCsv = () => downloadCsv('spendoptix-inventory.csv', rowsToCsv(sortedRows))
 
   return (
     <>
@@ -65,11 +70,28 @@ function App() {
           onTestBrief={loadTestBrief}
         />
 
-        <div className="card">
+        <div className="card row summary">
           <b>
             {result.rows.length} properties match · Avg CPM ₹{result.avgCpm} · Combined reach{' '}
             {formatNumber(result.combinedReach)} (may overlap)
           </b>
+          <span className="spacer" />
+          <label>
+            Budget ₹{' '}
+            <input
+              type="number"
+              min="0"
+              className="wide"
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+            />
+          </label>
+          <span className="mut">
+            {impressions > 0 ? `≈ ${formatNumber(impressions)} impressions at ₹${result.avgCpm} CPM` : ''}
+          </span>
+          <button onClick={exportCsv} disabled={result.rows.length === 0}>
+            Export CSV
+          </button>
         </div>
 
         {result.rows.length === 0 ? (
@@ -84,12 +106,12 @@ function App() {
             </p>
           </div>
         ) : (
-          // CHANGE 3: pass onSelect so a row click opens the drawer
           <ResultsTable rows={sortedRows} sort={sort} setSort={setSort} onSelect={setSelectedId} />
         )}
+
+        <DataNotes all={allProperties} />
       </main>
 
-      {/* CHANGE 4: show the drawer only when a property is selected */}
       {selected && (
         <DetailDrawer property={selected} filters={applied} onClose={() => setSelectedId(null)} />
       )}

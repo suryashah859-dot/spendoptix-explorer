@@ -90,3 +90,11 @@ tbody tr:hover { background: var(--acl); }
 .methods { padding-left: 18px; font-size: 12px; }
 .methods li { margin-bottom: 6px; }
 tbody tr { cursor: pointer; }
+
+.summary { justify-content: flex-start; }
+.spacer { flex: 1; }
+input.wide { width: 110px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.notes summary { cursor: pointer; }
+.notes ul { padding-left: 18px; margin: 10px 0 0; }
+.notes li { margin-bottom: 8px; }
