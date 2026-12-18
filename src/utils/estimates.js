@@ -1,4 +1,4 @@
-// ---------- स्थिर सूचियाँ (constants) ----------
+ // ---------- Constants ----------
 export const AGE_BANDS = ['18–24', '25–34', '35–44', '45–54', '55+']
 
 export const INCOME_BANDS = [
@@ -11,11 +11,11 @@ export const INCOME_BANDS = [
 
 export const METROS = ['Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Ahmedabad']
 
-// हर शहर का शुरुआती वज़न (भाषा देखने से पहले)
+// Starting weight of each metro, before looking at languages
 const METRO_BASE = [20, 22, 14, 10, 10, 7, 10, 7]
 
-// भाषा के हिसाब से शहरों को कितना अतिरिक्त वज़न मिले
-// क्रम वही है: Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune, Kolkata, Ahmedabad
+// Extra weight a language adds to each metro.
+// Order matches METROS: Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Pune, Kolkata, Ahmedabad
 const LANG_BOOST = {
   Hindi:     [3, 8, 0, 0, 0, 2, 0, 0],
   English:   [3, 2, 3, 0, 0, 0, 0, 0],
@@ -30,20 +30,20 @@ const LANG_BOOST = {
   Odia:      [0, 0, 0, 0, 0, 0, 2, 0],
 }
 
-// ---------- छोटे सहायक functions ----------
+// ---------- Helpers ----------
 
-// संख्याओं की list को ऐसे बदलो कि जोड़ 1 हो जाए
+// Scale a list of numbers so that they add up to 1
 export function normalize(arr) {
   const total = arr.reduce((a, b) => a + b, 0)
   return arr.map((v) => v / total)
 }
 
-// "Largest remainder" तरीका: total (जैसे 100) को ऐसे बाँटो कि पूर्ण संख्याओं का जोड़
-// ठीक total आए। इसी से "splits add to 100" की शर्त पूरी होती है।
+// Largest-remainder method: split `total` into whole numbers that add up exactly to `total`.
+// This guarantees "splits add to 100" and "user counts add to the reach".
 export function splitCounts(total, shares) {
   const t = Math.round(total)
   const counts = shares.map((s) => Math.floor(t * s))
-  let left = t - counts.reduce((a, b) => a + b, 0)
+  const left = t - counts.reduce((a, b) => a + b, 0)
   shares
     .map((s, i) => [t * s - counts[i], i])
     .sort((a, b) => b[0] - a[0])
@@ -54,9 +54,9 @@ export function splitCounts(total, shares) {
 
 export const toPercents = (shares) => splitCounts(100, shares)
 
-// ---------- मुख्य नियम ----------
+// ---------- Estimation rules ----------
 
-// Environment: CSV का type देखकर
+// Environment comes from the CSV type
 export function getEnvironment(p) {
   const env = p.sources.flatMap((s) =>
     s === 'OTT' ? ['OTT', 'App'] : s === 'CTV' ? ['CTV'] : ['Web/mWeb']
@@ -64,7 +64,7 @@ export function getEnvironment(p) {
   return [...new Set(env)]
 }
 
-// Platform: type देखकर
+// Platform comes from the CSV type
 export function getPlatform(p) {
   const pl = p.sources.flatMap((s) =>
     s === 'OTT' ? ['Android', 'iOS'] : s === 'CTV' ? ['CTV/Smart TV'] : ['Web']
@@ -72,7 +72,7 @@ export function getPlatform(p) {
   return [...new Set(pl)]
 }
 
-// Floor CPM = CPM × factor, ₹5 तक round, और कभी CPM से ऊपर नहीं
+// Floor CPM = CPM x factor, rounded to the nearest Rs 5, never above CPM
 export function getFloorCpm(p) {
   const onlyCTV = p.sources.length === 1 && p.sources[0] === 'CTV'
   const onlyWeb = p.sources.length === 1 && p.sources[0] === 'Web'
@@ -80,7 +80,7 @@ export function getFloorCpm(p) {
   return Math.min(p.cpm, Math.round((p.cpm * factor) / 5) * 5)
 }
 
-// Gender: malePct से, और "Unknown" का हिस्सा device के हिसाब से
+// Gender: male share comes from malePct; the Unknown share depends on the device
 export function getGender(p) {
   const hasWeb = p.sources.includes('Web')
   const onlyWeb = hasWeb && p.sources.length === 1
@@ -88,23 +88,23 @@ export function getGender(p) {
   const unknown = onlyWeb ? 0.1 : hasWeb || onlyCTV ? 0.06 : 0.03
   const male = (1 - unknown) * (p.malePct / 100)
   const female = 1 - unknown - male
-  return [male, female, unknown] // क्रम: Male, Female, Unknown
+  return [male, female, unknown] // order: Male, Female, Unknown
 }
 
-// Age: एक आधार-वक्र को youthIdx से जवान या बड़ी उम्र की ओर झुकाओ
+// Age: tilt a base curve towards younger or older using youthIdx
 export function getAge(p) {
   const base = [24, 34, 22, 12, 8]
   return normalize(base.map((b, k) => b * Math.exp(-0.25 * p.youthIdx * (k - 1.5))))
 }
 
-// Income: आधार-वक्र को (incomeIdx + metro का असर) से अमीर या कम आय की ओर झुकाओ
+// Income: tilt a base curve using incomeIdx plus the metro effect
 export function getIncome(p) {
   const base = [8, 18, 32, 26, 16]
   const idx = p.incomeIdx + (p.metroShare * 100 - 25) / 12
   return normalize(base.map((b, k) => b * Math.exp(0.3 * idx * (2 - k))))
 }
 
-// Metro-wise बँटवारा: भाषाओं के हिसाब से शहरों का वज़न
+// Metro split: language-based weights for the 8 metros
 export function getMetroWeights(p) {
   const n = p.languages.length
   return normalize(
@@ -115,7 +115,7 @@ export function getMetroWeights(p) {
   )
 }
 
-// ---------- सब कुछ एक साथ जोड़ना ----------
+// ---------- Put everything together ----------
 export function enrich(p) {
   const low = p.confidence === 'Low'
   return {
@@ -127,17 +127,17 @@ export function enrich(p) {
     age: getAge(p),
     income: getIncome(p),
     metroWeights: getMetroWeights(p),
-    // हर अनुमान का तरीका और भरोसा (Detail drawer में दिखेगा)
+    // Method and confidence for every estimate (shown in the detail drawer)
     methods: {
-      platform: { how: 'CSV के type से नियम: OTT = Android+iOS ऐप, CTV = Smart TV, Web = वेब', conf: 'High' },
-      languages: { how: 'ऐप-स्टोर / साइट की भाषा-सूची', conf: low ? 'Low' : 'High' },
-      categories: { how: 'ऐप-स्टोर / साइट की category, तय सूची में मैप की गई', conf: low ? 'Low' : 'Medium' },
-      floor: { how: 'CPM × 0.70 (web), 0.75 (OTT), 0.80 (CTV), ₹5 तक round; CPM से ऊपर कभी नहीं', conf: 'High' },
-      gender: { how: 'category benchmark + property के हिसाब से बदलाव; Unknown = 3% app, 6% CTV, 10% web', conf: p.confidence },
-      age: { how: `आधार-वक्र 24/34/22/12/8, youth index (${p.youthIdx}) से झुकाया`, conf: p.confidence },
-      income: { how: `आधार-वक्र, income index (${p.incomeIdx}) और metro-share से झुकाया`, conf: 'Low' },
-      metro: { how: 'भाषा के हिसाब से शहरों का वज़न (Tamil→Chennai, Telugu→Hyderabad, Hindi→Delhi आदि)', conf: 'Low' },
-      affinities: { how: 'category और content से मैप किए', conf: 'Low' },
+      platform: { how: 'Rule from CSV type: OTT = Android + iOS app, CTV = Smart TV, Web = web', conf: 'High' },
+      languages: { how: 'App-store / site language listing', conf: low ? 'Low' : 'High' },
+      categories: { how: 'App-store / site category, mapped to a fixed list', conf: low ? 'Low' : 'Medium' },
+      floor: { how: 'CPM x 0.70 (web), 0.75 (OTT), 0.80 (CTV), rounded to Rs 5; never above CPM', conf: 'High' },
+      gender: { how: 'Category benchmark adjusted per property; Unknown = 3% app, 6% CTV, 10% web', conf: p.confidence },
+      age: { how: `Base curve 24/34/22/12/8 tilted by youth index (${p.youthIdx})`, conf: p.confidence },
+      income: { how: `Base curve tilted by income index (${p.incomeIdx}) and metro share`, conf: 'Low' },
+      metro: { how: 'Language-based city weights (Tamil to Chennai, Telugu to Hyderabad, Hindi to Delhi, etc.)', conf: 'Low' },
+      affinities: { how: 'Mapped from category and content', conf: 'Low' },
     },
   }
 }
