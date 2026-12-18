@@ -39,7 +39,7 @@ function languageSummary(languages) {
   return languages.length > 2 ? `${languages.slice(0, 2).join(', ')} +${languages.length - 2}` : languages.join(', ')
 }
 
-function ResultsTable({ rows, sort, setSort }) {
+function ResultsTable({ rows, sort, setSort, onSelect }) {
   const maxMetro = Math.max(...rows.map(metroReachOf))
 
   const sortBy = (key) => setSort(sort.key === key ? { key, dir: -sort.dir } : { key, dir: -1 })
@@ -83,7 +83,7 @@ function ResultsTable({ rows, sort, setSort }) {
             const p = row.property
             const metroReach = metroReachOf(row)
             return (
-              <tr key={p.id}>
+              <tr key={p.id} onClick={() => onSelect(p.id)}>
                 <td>
                   <b>{p.name}</b> {flagTag(p)}
                   <br />

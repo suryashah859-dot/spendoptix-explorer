@@ -10,6 +10,8 @@ import {
 } from './utils/filtering'
 import Filters from './components/Filters'
 import ResultsTable, { sortRows } from './components/ResultsTable'
+// CHANGE 1: import the drawer
+import DetailDrawer from './components/DetailDrawer'
 
 const properties = raw.filter((p) => p.status === 'live').map(enrich)
 const affinityOptions = [...new Set(properties.flatMap((p) => p.affinities))].sort()
@@ -29,6 +31,10 @@ function App() {
   const [draft, setDraft] = useState(EMPTY_FILTERS)
   const [applied, setApplied] = useState(EMPTY_FILTERS)
   const [sort, setSort] = useState({ key: 'reach', dir: -1 })
+
+  // CHANGE 2: which property is open in the drawer
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = properties.find((p) => p.id === selectedId)
 
   const result = useMemo(() => runSearch(properties, applied), [applied])
   const sortedRows = useMemo(() => sortRows(result.rows, sort), [result.rows, sort])
@@ -78,9 +84,15 @@ function App() {
             </p>
           </div>
         ) : (
-          <ResultsTable rows={sortedRows} sort={sort} setSort={setSort} />
+          // CHANGE 3: pass onSelect so a row click opens the drawer
+          <ResultsTable rows={sortedRows} sort={sort} setSort={setSort} onSelect={setSelectedId} />
         )}
       </main>
+
+      {/* CHANGE 4: show the drawer only when a property is selected */}
+      {selected && (
+        <DetailDrawer property={selected} filters={applied} onClose={() => setSelectedId(null)} />
+      )}
     </>
   )
 }

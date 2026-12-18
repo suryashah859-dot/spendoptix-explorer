@@ -84,7 +84,7 @@ export function calcReach(p, f) {
     shareOf(f.income, p.income, INCOME_BANDS)
   // A live property never shows zero reach
   const reach = Math.max(1000, Math.round(p.users * geoShare * share))
-  return { reach, share }
+    return { reach, share, base: Math.round(p.users * geoShare) }
 }
 
 export function runSearch(properties, f) {

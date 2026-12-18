@@ -70,3 +70,23 @@ tbody tr:hover { background: var(--acl); }
   display: inline-block; width: 9px; height: 9px;
   border-radius: 2px; margin-right: 3px;
 }
+
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+  background: var(--card); border-left: 1px solid var(--line);
+  overflow: auto; padding: 14px 16px 28px; z-index: 9;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
+}
+.drawer h2 { margin: 0; }
+.drawer h3 { margin: 16px 0 4px; font-size: 14px; }
+.close { float: right; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.note { font-size: 12px; color: var(--warn); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.stats .card { flex: 1; margin-bottom: 0; }
+.big { font-size: 20px; }
+.sp { display: grid; grid-template-columns: 120px 1fr 90px; gap: 6px; align-items: center; margin: 3px 0; font-size: 13px; }
+.track { background: var(--line); border-radius: 4px; height: 8px; }
+.track i { display: block; height: 100%; border-radius: 4px; background: var(--ac); }
+.methods { padding-left: 18px; font-size: 12px; }
+.methods li { margin-bottom: 6px; }
+tbody tr { cursor: pointer; }
